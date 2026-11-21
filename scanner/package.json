@@ -1,0 +1,26 @@
+{
+  "name": "scanner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./engine": "./src/engine.ts",
+    "./scoring": "./src/scoring.ts",
+    "./types": "./src/types.ts",
+    "./rules/solidity": "./src/rules/solidity.ts",
+    "./rules/rust": "./src/rules/rust.ts",
+    "./rules/js": "./src/rules/js.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
