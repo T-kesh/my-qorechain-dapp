@@ -21,10 +21,10 @@ export function calculateScore(findings: Finding[]): number {
   }
 
   let totalDeduction = 0;
-  for (const [, { count, severity }] of ruleCounts) {
+  ruleCounts.forEach(({ count, severity }) => {
     const weight = SEVERITY_WEIGHTS[severity];
     totalDeduction += weight * Math.min(count, 3);
-  }
+  });
 
   const score = 100 - totalDeduction;
   return Math.max(0, Math.min(100, score));

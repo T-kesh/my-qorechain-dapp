@@ -212,9 +212,34 @@ export function stripComments(content: string): string {
   return result;
 }
 
-function getLineNumber(content: string, index: number): number {
-  const newlinesBefore = content.slice(0, index).match(/\r\n|\r|\n/g);
-  return (newlinesBefore ? newlinesBefore.length : 0) + 1;
+function buildLineOffsets(content: string): number[] {
+  const offsets: number[] = [0];
+  for (let i = 0; i < content.length; i++) {
+    const ch = content[i];
+    if (ch === "\r") {
+      if (i + 1 < content.length && content[i + 1] === "\n") {
+        i++;
+      }
+      offsets.push(i + 1);
+    } else if (ch === "\n") {
+      offsets.push(i + 1);
+    }
+  }
+  return offsets;
+}
+
+function findLineNumber(lineOffsets: number[], index: number): number {
+  let low = 0;
+  let high = lineOffsets.length - 1;
+  while (low <= high) {
+    const mid = (low + high) >>> 1;
+    if (lineOffsets[mid] <= index) {
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return high + 1;
 }
 
 export function scan(files: { path: string; content: string }[]): ScanResult {
@@ -236,6 +261,7 @@ export function scan(files: { path: string; content: string }[]): ScanResult {
     }
 
     const stripped = stripComments(file.content);
+    const lineOffsets = buildLineOffsets(file.content);
     const originalLines = file.content.split(/\r\n|\r|\n/);
 
     // At most one finding per rule per line
@@ -246,7 +272,7 @@ export function scan(files: { path: string; content: string }[]): ScanResult {
       let match: RegExpExecArray | null;
 
       while ((match = regex.exec(stripped)) !== null) {
-        const line = getLineNumber(file.content, match.index);
+        const line = findLineNumber(lineOffsets, match.index);
         const key = `${rule.id}:${line}`;
 
         if (!seenRuleLines.has(key)) {

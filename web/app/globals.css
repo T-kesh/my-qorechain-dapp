@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background-color: #090a0d;
+}
+
+body {
+  @apply bg-charcoal-950 text-zinc-100 antialiased min-h-screen selection:bg-qore-blue/30 selection:text-white font-sans;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #272e3b;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #363f50;
+}
+
+/* Custom code block styling */
+pre, code {
+  font-family: var(--font-mono, "JetBrains Mono", "Fira Code", monospace);
+}

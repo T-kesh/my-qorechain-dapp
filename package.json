@@ -1,11 +1,12 @@
 {
-  "name": "my-qorechain-dapp",
+  "name": "qorescan",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "description": "A Hardhat 3 project for the QoreChain EVM, with a helper that opens the EVM authorisation window.",
   "workspaces": [
-    "scanner"
+    "scanner",
+    "web"
   ],
   "scripts": {
     "build": "hardhat build",
