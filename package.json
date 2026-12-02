@@ -3,18 +3,31 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "A Hardhat 3 project for the QoreChain EVM, with a helper that opens the EVM authorisation window.",
+  "description": "Local-first quantum cryptography inspection, migration planning and verifiable QoreChain evidence.",
   "workspaces": [
     "scanner",
     "web"
   ],
   "scripts": {
-    "build": "hardhat build",
-    "test": "hardhat test",
+    "build": "npm run build:contracts && npm run build:web",
+    "test": "npm run test:scanner && npm run test:contracts",
     "test:scanner": "npm --workspace scanner test",
     "window": "tsx --env-file=.env scripts/window.ts",
-    "deploy:testnet": "hardhat ignition deploy ignition/modules/Counter.ts --network qorechainTestnet",
-    "typecheck": "tsc --noEmit"
+    "deploy:testnet": "hardhat ignition deploy ignition/modules/ScanRegistry.ts --network qorechainTestnet",
+    "typecheck": "npm run typecheck:contracts && npm --workspace scanner run typecheck && npm --workspace web run typecheck",
+    "dev": "npm --workspace web run dev",
+    "build:contracts": "hardhat build",
+    "build:web": "npm --workspace web run build",
+    "test:contracts": "hardhat test",
+    "typecheck:contracts": "tsc --noEmit",
+    "scan": "tsx scripts/scan.ts",
+    "deploy:pqc:testnet": "hardhat ignition deploy ignition/modules/PqcReportRegistry.ts --network qorechainTestnet",
+    "check": "npm run typecheck && npm test && npm run build",
+    "attest:pqc": "tsx scripts/pqc-attest.ts",
+    "testnet:status": "tsx scripts/testnet-readiness.ts",
+    "test:browser": "node scripts/browser-qa.mjs",
+    "test:cli": "node scripts/verify-cli.mjs",
+    "test:http": "node scripts/http-smoke.mjs"
   },
   "dependencies": {
     "@cosmjs/stargate": "^0.39.0",
@@ -36,6 +49,12 @@
     "hardhat": "^3.21.1",
     "tsx": "^4.19.0",
     "typescript": "^5.6.3",
-    "viem": "^2.47.6"
+    "viem": "^2.58.8"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }

@@ -6,6 +6,11 @@ export async function POST(request: Request) {
   try {
     rateLimit(request);
     const body = await readJson(request);
-    return Response.json(await scanRepository(body.url, process.env.GITHUB_TOKEN?.trim()), { headers: { "Cache-Control": "no-store" } });
-  } catch (error) { return errorResponse(error); }
+    return Response.json(
+      await scanRepository(body.url, process.env.GITHUB_TOKEN?.trim()),
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    return errorResponse(error);
+  }
 }
