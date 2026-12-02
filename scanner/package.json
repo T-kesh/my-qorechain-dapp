@@ -1,6 +1,6 @@
 {
   "name": "scanner",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -12,7 +12,8 @@
     "./types": "./src/types.ts",
     "./rules/solidity": "./src/rules/solidity.ts",
     "./rules/rust": "./src/rules/rust.ts",
-    "./rules/js": "./src/rules/js.ts"
+    "./rules/js": "./src/rules/js.ts",
+    "./report": "./src/report.ts"
   },
   "scripts": {
     "test": "vitest run",

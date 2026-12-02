@@ -9,3 +9,10 @@ dist
 .next
 coverage
 *.log
+
+.codex-work/
+*.tsbuildinfo
+playwright-report/
+test-results/
+web/.env.local
+

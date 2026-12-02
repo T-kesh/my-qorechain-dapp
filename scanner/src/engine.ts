@@ -22,7 +22,7 @@ const IGNORED_PATH_PARTS = [
 const IGNORED_EXTENSIONS = [".test.ts", ".spec.ts", ".t.sol"];
 
 export function shouldIgnorePath(filePath: string): boolean {
-  const normalized = filePath.replace(/\\/g, "/");
+  const normalized = filePath.replace(/\\/g, "/").toLowerCase();
 
   for (const part of IGNORED_PATH_PARTS) {
     if (normalized.includes(part)) {
@@ -228,6 +228,29 @@ function buildLineOffsets(content: string): number[] {
   return offsets;
 }
 
+// Remove literal payloads without shifting offsets. Imports and RPC method strings
+// are inspected separately by the rules that explicitly need them.
+function maskStrings(content: string): string {
+  return content.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\r\n])*'|`(?:\\.|[^`\\])*`/g,
+    text => text.replace(/[^\r\n]/g, " "));
+}
+
+function aliasesFor(content: string, ruleId: string): string[] {
+  const names: Record<string, string[]> = { "JS-001": ["verifyMessage", "verifyTypedData", "recoverAddress", "recoverMessageAddress"], "JS-003": ["privateKeyToAccount"], "SOL-002": ["ECDSA"] };
+  const allowed = names[ruleId];
+  if (!allowed) return [];
+  const aliases: string[] = [];
+  const imports = /\bimport\s*\{([^}]+)\}\s*from\s*["']([^"']+)["']/g;
+  for (const m of content.matchAll(imports)) {
+    if (!/^(ethers(?:\/|$)|viem(?:\/|$)|@openzeppelin\/)/.test(m[2])) continue;
+    for (const item of m[1].split(",")) {
+      const match = item.trim().match(/^(\w+)\s+as\s+(\w+)$/);
+      if (match && allowed.includes(match[1])) aliases.push(match[2]);
+    }
+  }
+  return aliases;
+}
+
 function findLineNumber(lineOffsets: number[], index: number): number {
   let low = 0;
   let high = lineOffsets.length - 1;
@@ -244,16 +267,33 @@ function findLineNumber(lineOffsets: number[], index: number): number {
 
 export function scan(files: { path: string; content: string }[]): ScanResult {
   const findings: Finding[] = [];
+  const coverage = { submitted: files.length, scanned: 0, lines: 0, languages: [] as string[], skipped: [] as { path: string; reason: string }[], complete: true };
+  const paths = new Set<string>();
 
   for (const file of files) {
+    const normalizedPath = file.path.replace(/\\/g, "/");
+    if (paths.has(normalizedPath)) {
+      coverage.skipped.push({ path: file.path, reason: "Duplicate path" });
+      continue;
+    }
+    paths.add(normalizedPath);
     if (shouldIgnorePath(file.path)) {
+      coverage.skipped.push({ path: file.path, reason: "Excluded dependency, build output, or test file" });
       continue;
     }
 
     const lang = getLanguageForPath(file.path);
     if (!lang) {
+      coverage.skipped.push({ path: file.path, reason: "Unsupported file type" });
       continue;
     }
+    if (!file.content.trim()) {
+      coverage.skipped.push({ path: file.path, reason: "Empty file" });
+      continue;
+    }
+    coverage.scanned++;
+    coverage.lines += file.content.split(/\r\n|\r|\n/).length;
+    if (!coverage.languages.includes(lang)) coverage.languages.push(lang);
 
     const rules = RULES_BY_LANGUAGE[lang] ?? [];
     if (rules.length === 0) {
@@ -261,6 +301,7 @@ export function scan(files: { path: string; content: string }[]): ScanResult {
     }
 
     const stripped = stripComments(file.content);
+    const masked = maskStrings(stripped);
     const lineOffsets = buildLineOffsets(file.content);
     const originalLines = file.content.split(/\r\n|\r|\n/);
 
@@ -268,10 +309,16 @@ export function scan(files: { path: string; content: string }[]): ScanResult {
     const seenRuleLines = new Set<string>();
 
     for (const rule of rules) {
-      const regex = new RegExp(rule.pattern.source, rule.pattern.flags);
+      const aliases = aliasesFor(stripped, rule.id);
+      const extra = aliases.map(name => rule.id === "SOL-002" ? `\\b${name}\\s*\\.\\s*(?:recover|tryRecover)\\s*\\(` : `\\b${name}\\s*\\(`);
+      const regex = new RegExp([rule.pattern.source, ...extra].join("|"), rule.pattern.flags);
+      const needsLiterals = ["JS-002", "JS-004", "JS-005", "SOL-002"].includes(rule.id);
+      const haystack = needsLiterals ? stripped : masked;
       let match: RegExpExecArray | null;
 
-      while ((match = regex.exec(stripped)) !== null) {
+      while ((match = regex.exec(haystack)) !== null) {
+        // An apparent import or call wholly inside a literal is not executable code.
+        if (needsLiterals && masked[match.index] === " " && stripped[match.index] !== " " && rule.id !== "JS-004") continue;
         const line = findLineNumber(lineOffsets, match.index);
         const key = `${rule.id}:${line}`;
 
@@ -308,5 +355,7 @@ export function scan(files: { path: string; content: string }[]): ScanResult {
   const score = calculateScore(findings);
   const counts = countSeverities(findings);
 
-  return { findings, score, counts };
+  coverage.complete = coverage.scanned > 0 && coverage.skipped.length === 0;
+  coverage.languages.sort();
+  return { findings, score, counts, coverage };
 }

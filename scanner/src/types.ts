@@ -25,4 +25,12 @@ export type ScanResult = {
   findings: Finding[];
   score: number;
   counts: Record<Severity, number>;
+  coverage?: {
+    submitted: number;
+    scanned: number;
+    lines: number;
+    languages: string[];
+    skipped: { path: string; reason: string }[];
+    complete: boolean;
+  };
 };

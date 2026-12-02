@@ -1,47 +1,14 @@
-import { NextResponse } from "next/server";
 import { scan } from "scanner";
-
-const MAX_FILES = 200;
-const MAX_FILE_SIZE_BYTES = 200 * 1024; // 200 KB
-
+import { validateFiles } from "../../../../scanner/src/report";
+import { readJson, rateLimit, errorResponse, HttpError } from "../../../lib/http";
+export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { files } = body;
-
-    if (!files || !Array.isArray(files) || files.length === 0) {
-      return NextResponse.json(
-        { error: "Invalid payload: 'files' array is required and must not be empty." },
-        { status: 400 }
-      );
-    }
-
-    if (files.length > MAX_FILES) {
-      return NextResponse.json(
-        { error: `Too many files: maximum ${MAX_FILES} files per scan.` },
-        { status: 400 }
-      );
-    }
-
-    for (const f of files) {
-      if (!f || typeof f.path !== "string" || typeof f.content !== "string") {
-        return NextResponse.json(
-          { error: "Each file must have a string 'path' and string 'content'." },
-          { status: 400 }
-        );
-      }
-      if (Buffer.byteLength(f.content, "utf8") > MAX_FILE_SIZE_BYTES) {
-        return NextResponse.json(
-          { error: `File '${f.path}' exceeds the 200 KB size limit.` },
-          { status: 400 }
-        );
-      }
-    }
-
-    const result = scan(files);
-    return NextResponse.json(result);
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to execute scan.";
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
+    rateLimit(request);
+    const body = await readJson(request, 12582912);
+    try { validateFiles(body.files); } catch (error) { throw new HttpError(error instanceof Error ? error.message : "Invalid source files."); }
+    const result = scan(body.files);
+    if (!result.coverage?.scanned) throw new HttpError("No supported, non-empty source files were scanned.", 422);
+    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) { return errorResponse(error); }
 }
