@@ -1,6 +1,10 @@
-import { readFile, readdir } from "node:fs/promises";
-import { resolve, relative, extname } from "node:path";
-import { scan, shouldIgnorePath } from "../scanner/src/engine.js";
+import { lstat, readFile, readdir } from "node:fs/promises";
+import { basename, resolve, relative } from "node:path";
+import {
+  getLanguageForPath,
+  scan,
+  shouldIgnorePath,
+} from "../scanner/src/engine.js";
 import {
   createReport,
   toSarif,
@@ -14,34 +18,38 @@ const sarif = args.includes("--sarif");
 const fail = args.includes("--fail-on-high");
 const target = resolve(args.find((a) => !a.startsWith("--")) || ".");
 const files: SourceFile[] = [];
+let totalBytes = 0;
+
+async function addFile(full: string, path: string) {
+  if (!getLanguageForPath(path) || shouldIgnorePath(path)) return;
+  const info = await lstat(full);
+  if (!info.isFile()) return;
+  if (files.length >= LIMITS.files)
+    throw new Error("More than 200 source files. Select a smaller directory.");
+  if (info.size > LIMITS.fileBytes) throw new Error(`${path} exceeds 200 KB.`);
+  totalBytes += info.size;
+  if (totalBytes > LIMITS.totalBytes)
+    throw new Error(
+      "Combined source exceeds 2 MB. Select a smaller set of files.",
+    );
+  files.push({ path, content: await readFile(full, "utf8") });
+}
+
 async function walk(dir: string): Promise<void> {
   for (const entry of (await readdir(dir, { withFileTypes: true })).sort(
     (a, b) => a.name.localeCompare(b.name),
   )) {
     const full = resolve(dir, entry.name);
     const path = relative(target, full).replace(/\\/g, "/");
-    if (
-      entry.isSymbolicLink() ||
-      shouldIgnorePath(`${path}${entry.isDirectory() ? "/" : ""}`)
-    )
-      continue;
-    if (entry.isDirectory()) await walk(full);
-    else if (
-      [".sol", ".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs"].includes(
-        extname(path),
-      )
-    ) {
-      if (files.length >= LIMITS.files)
-        throw new Error(
-          "More than 200 source files. Select a smaller directory.",
-        );
-      files.push({ path, content: await readFile(full, "utf8") });
-      validateFiles(files);
-    }
+    if (entry.isDirectory() && !shouldIgnorePath(`${path}/`)) await walk(full);
+    if (entry.isFile()) await addFile(full, path);
   }
 }
 try {
-  await walk(target);
+  const info = await lstat(target);
+  if (info.isDirectory()) await walk(target);
+  else if (info.isFile()) await addFile(target, basename(target));
+  validateFiles(files);
   const result = scan(files);
   const bundle = await createReport(
     files,
@@ -49,7 +57,11 @@ try {
     { mode: "cli" },
     result,
   );
-  console.log(JSON.stringify(sarif ? toSarif(bundle.report) : bundle, null, 2));
+  console.log(
+    sarif
+      ? JSON.stringify(toSarif(bundle.report), null, 2)
+      : JSON.stringify(bundle),
+  );
   if (fail && (result.counts.high || result.counts.critical))
     process.exitCode = 2;
 } catch (err) {

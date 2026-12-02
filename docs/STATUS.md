@@ -1,5 +1,7 @@
 # Implementation handoff — 2 December 2026
 
+See the [submission audit](AUDIT.md) for the latest checks and remaining requirements.
+
 QoreScan is now a functional local application for **quantum-migration discovery and verifiable evidence**, rather than a dashboard that labels a high pattern score as quantum safety.
 
 ## Implemented

@@ -10,10 +10,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build:contracts
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run test:cli
-      - run: npm run build:web
+      - run: npm run check
         env:
           NEXT_TELEMETRY_DISABLED: 1

@@ -234,7 +234,7 @@ try {
     "shielded response handling",
   );
   await evaluate(
-    `window.__originalFetch=window.fetch; window.fetch=async (...args) => String(args[0]).includes('/cosmos/tx/') ? Response.json({tx_response:{code:0,height:'42',timestamp:'2026-12-02T00:00:00Z'},tx:{body:{memo:window.__receiptMemo,messages:[{'@type':'/cosmos.bank.v1beta1.MsgSend',from_address:'qor1testaddressfixture',to_address:'qor1testaddressfixture',amount:[{denom:'uqor',amount:'1'}]}]}}}) : window.__originalFetch(...args)`,
+    `window.__originalFetch=window.fetch; window.__receiptFixtureFetch=window.fetch=async (...args) => String(args[0]).includes('/cosmos/tx/') ? Response.json({tx_response:{txhash:'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',code:0,height:'42',timestamp:'2026-12-02T00:00:00Z'},tx:{body:{memo:window.__receiptMemo,messages:[{'@type':'/cosmos.bank.v1beta1.MsgSend',from_address:'qor1testaddressfixture',to_address:'qor1testaddressfixture',amount:[{denom:'uqor',amount:'1'}]}]}}}) : window.__originalFetch(...args)`,
   );
   await click("Verify receipt");
   await until(
@@ -242,6 +242,36 @@ try {
       (await text()).includes("Receipt matches this report at block 42"),
     "receipt read-back fixture",
   );
+  assert.match(await text(), /Hybrid signature verification is unavailable/);
+  await evaluate(
+    `window.fetch=async (...args) => {
+      const res = await window.__receiptFixtureFetch(...args);
+      const data = await res.json();
+      data.tx_response.events = [{
+        type: 'pqc_hybrid_verify',
+        attributes: [
+          {key: 'address', value: 'qor1testaddressfixture'},
+          {key: 'algorithm_id', value: 'dilithium5'},
+          {key: 'status', value: 'verified'},
+        ],
+      }];
+      data.tx.signatures = [btoa('a'.repeat(64))];
+      data.tx.body.extension_options = [{
+        '@type': '/qorechain.pqc.v1.PQCHybridSignature',
+        pqc_signature: btoa('a'.repeat(4627)),
+      }];
+      return Response.json(data);
+    }`,
+  );
+  await click("Verify receipt");
+  await until(
+    async () =>
+      (await text()).includes(
+        "Diana validators verified the hybrid signature.",
+      ),
+    "validator verification fixture",
+  );
+  await evaluate("window.fetch=window.__originalFetch");
   await click("Evidence JSON");
   const portable = await evaluate(
     "(async()=>JSON.parse(await window.__exportBlob.text()))()",
@@ -280,6 +310,24 @@ try {
     "No horizontal overflow on mobile",
   );
   await screenshot("workspace-mobile");
+  await click("Upload files");
+  await evaluate(`(() => {
+    const input = document.querySelector('input[type=file][multiple]');
+    const files = new DataTransfer();
+    files.items.add(new File(['fn main() {}'], 'demo.rs', {type: 'text/plain'}));
+    files.items.add(new File(['export const ready = true;'], 'demo.ts', {type: 'text/plain'}));
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', {bubbles: true}));
+  })()`);
+  await until(
+    async () => (await text()).includes("demo.rs"),
+    "file upload selection",
+  );
+  await click("Inspect code");
+  await until(
+    async () => (await text()).includes("2 uploaded files"),
+    "mixed-language upload scan",
+  );
   await command("Emulation.setDeviceMetricsOverride", {
     width: 1200,
     height: 630,
@@ -301,7 +349,7 @@ try {
   );
   assert.deepEqual(runtimeErrors, [], "No browser runtime exceptions");
   console.log(
-    "PASS: desktop workspace, private worker scan, findings, evidence export/import, tamper rejection, migration plan, comparison, wallet absence, downgraded response, native receipt fixture, opt-in history, rules, mobile navigation and layout. Screenshots: docs/screenshots/",
+    "PASS: desktop workspace, private worker scan, mixed-language uploads, findings, evidence export/import, tamper rejection, migration plan, comparison, wallet absence, downgraded response, native receipt fixture, opt-in history, rules, mobile navigation and layout. Screenshots: docs/screenshots/",
   );
 } catch (error) {
   if (socket?.readyState === WebSocket.OPEN) {

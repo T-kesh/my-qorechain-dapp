@@ -109,3 +109,24 @@ describe("Evidence and honest coverage", () => {
     );
   });
 });
+
+it("keeps long source lines portable in exported evidence", async () => {
+  const source = " ".repeat(300) + "ecrecover(h,v,r,s);" + "x".repeat(21000);
+  const bundle = await createReport(
+    [{ path: "long.sol", content: source }],
+    "long",
+  );
+  expect(bundle.report.result.findings[0].snippet).toContain("ecrecover");
+  expect(bundle.report.result.findings[0].snippet.length).toBeLessThan(244);
+  await expect(
+    verifyBundle(JSON.parse(JSON.stringify(bundle))),
+  ).resolves.toEqual(bundle);
+});
+
+it("stops dense scans with an explicit limit before building an oversized report", () => {
+  expect(() =>
+    scan([
+      { path: "dense.sol", content: "ecrecover(h,v,r,s);\n".repeat(5001) },
+    ]),
+  ).toThrow("More than 5,000 findings");
+});

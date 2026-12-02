@@ -1,4 +1,4 @@
-import { scan } from "./engine.js";
+import { scan, ScanLimitError } from "./engine.js";
 import { solidityRules } from "./rules/solidity.js";
 import { rustRules } from "./rules/rust.js";
 import { jsRules } from "./rules/js.js";
@@ -6,7 +6,12 @@ import type { Finding, ScanResult } from "./types.js";
 
 export const ENGINE_VERSION = "2.0.0";
 export const RULES = [...solidityRules, ...rustRules, ...jsRules];
-export const LIMITS = { files: 200, fileBytes: 204800, totalBytes: 2097152 };
+export const LIMITS = {
+  files: 200,
+  fileBytes: 204800,
+  totalBytes: 2097152,
+  reportBytes: 5000000,
+};
 export type SourceFile = { path: string; content: string };
 export type EvidenceReport = {
   schema: "qorescan/evidence/v1";
@@ -99,9 +104,10 @@ export async function createReport(
   files: SourceFile[],
   target: string,
   source: EvidenceReport["source"] = { mode: "local" },
-  result = scan(files),
+  result?: ScanResult,
 ): Promise<EvidenceBundle> {
   validateFiles(files);
+  result ??= scan(files);
   if (!result.coverage?.scanned)
     throw new Error("No supported, non-empty source files were scanned.");
   const manifest = await Promise.all(
@@ -123,7 +129,17 @@ export async function createReport(
     result,
     limitations: LIMITATIONS,
   };
-  return { report, digest: await sha256(canonicalize(report)) };
+  const canonical = canonicalize(report);
+  // Reserve room for the envelope and all receipt pointers added after export.
+  if (
+    new TextEncoder().encode(canonical).byteLength >
+    LIMITS.reportBytes - 8192
+  ) {
+    throw new ScanLimitError(
+      "Evidence exceeds 5 MB. Scan a smaller set of files.",
+    );
+  }
+  return { report, digest: await sha256(canonical) };
 }
 export async function verifyBundle(value: unknown): Promise<EvidenceBundle> {
   if (!value || typeof value !== "object")
@@ -277,8 +293,12 @@ export function migrationPlan(findings: Finding[]) {
 export function compareReports(before: ScanResult, after: ScanResult) {
   const key = (f: Finding) => `${f.file}\0${f.ruleId}\0${f.snippet}`;
   const remaining = new Map<string, Finding[]>();
-  for (const f of before.findings)
-    remaining.set(key(f), [...(remaining.get(key(f)) || []), f]);
+  for (const finding of before.findings) {
+    const identity = key(finding);
+    const occurrences = remaining.get(identity);
+    if (occurrences) occurrences.push(finding);
+    else remaining.set(identity, [finding]);
+  }
   const introduced: Finding[] = [];
   let persistent = 0;
   for (const f of after.findings) {
@@ -305,7 +325,7 @@ export function toSarif(report: EvidenceReport) {
         tool: {
           driver: {
             name: "QoreScan",
-            version: ENGINE_VERSION,
+            version: report.engine,
             rules: RULES.map((r) => ({
               id: r.id,
               shortDescription: { text: r.title },
@@ -316,7 +336,9 @@ export function toSarif(report: EvidenceReport) {
         },
         results: report.result.findings.map((f) => ({
           ruleId: f.ruleId,
-          ruleIndex: ids.indexOf(f.ruleId),
+          ...(ids.includes(f.ruleId)
+            ? { ruleIndex: ids.indexOf(f.ruleId) }
+            : {}),
           level:
             f.severity === "info"
               ? "note"

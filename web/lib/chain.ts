@@ -13,7 +13,6 @@ import { qorechainTestnet } from "@qorechain/evm";
 import { MsgSend } from "cosmjs-types/cosmos/bank/v1beta1/tx";
 import type { EvidenceBundle } from "../../scanner/src/report";
 
-export const REST = "https://api-testnet.qore.host";
 export const EXPLORER = "https://explorer-testnet.qorechain.io";
 const chain = defineChain({
   id: qorechainTestnet.id,
@@ -138,44 +137,6 @@ export async function anchorNative(bundle: EvidenceBundle) {
       `Wallet returned ${result.shield || "unknown"} protection for transaction ${result.txHash}. It is not a confirmed hybrid proof; inspect it before relying on it.`,
     );
   return { txHash: result.txHash, sender, shield: result.shield };
-}
-export async function verifyNative(digest: string, txHash: string) {
-  if (!/^0x[0-9a-f]{64}$/.test(digest) || !/^[0-9a-fA-F]{64}$/.test(txHash))
-    throw new Error("Enter a 64-character native transaction hash.");
-  const res = await fetch(`${REST}/cosmos/tx/v1beta1/txs/${txHash}`, {
-    cache: "no-store",
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok)
-    throw new Error(
-      "Transaction not found on QoreChain testnet yet. Wait for indexing and retry.",
-    );
-  const data = await res.json();
-  if (
-    Number(data.tx_response?.code) !== 0 ||
-    data.tx?.body?.memo !== `qorescan/evidence/v1:${digest}`
-  )
-    throw new Error(
-      "The transaction does not contain a successful receipt for this report digest.",
-    );
-  const message = data.tx.body.messages?.find(
-    (m: Record<string, unknown>) =>
-      m["@type"] === "/cosmos.bank.v1beta1.MsgSend" &&
-      typeof m.from_address === "string" &&
-      m.from_address.startsWith("qor1") &&
-      m.from_address === m.to_address &&
-      Array.isArray(m.amount) &&
-      m.amount.length === 1 &&
-      m.amount[0]?.denom === "uqor" &&
-      m.amount[0]?.amount === "1",
-  );
-  if (!message)
-    throw new Error("The receipt does not contain the expected self-transfer.");
-  return {
-    sender: String(message.from_address),
-    height: String(data.tx_response.height),
-    timestamp: String(data.tx_response.timestamp),
-  };
 }
 const publicClient = () =>
   createPublicClient({

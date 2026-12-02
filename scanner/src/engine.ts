@@ -276,6 +276,10 @@ function findLineNumber(lineOffsets: number[], index: number): number {
   return high + 1;
 }
 
+export class ScanLimitError extends Error {}
+const MAX_FINDINGS = 5000;
+const MAX_SNIPPET_CHARS = 240;
+
 export function scan(files: { path: string; content: string }[]): ScanResult {
   const findings: Finding[] = [];
   const coverage = {
@@ -363,7 +367,24 @@ export function scan(files: { path: string; content: string }[]): ScanResult {
 
         if (!seenRuleLines.has(key)) {
           seenRuleLines.add(key);
-          const snippet = (originalLines[line - 1] ?? "").trim();
+          if (findings.length >= MAX_FINDINGS) {
+            throw new ScanLimitError(
+              "More than 5,000 findings. Scan a smaller set of files.",
+            );
+          }
+          const sourceLine = originalLines[line - 1] ?? "";
+          const column = match.index - lineOffsets[line - 1];
+          const start = Math.min(
+            Math.max(0, column - 60),
+            Math.max(0, sourceLine.length - MAX_SNIPPET_CHARS),
+          );
+          const excerpt = sourceLine
+            .slice(start, start + MAX_SNIPPET_CHARS)
+            .trim();
+          const snippet =
+            (start > 0 ? "…" : "") +
+            excerpt +
+            (start + MAX_SNIPPET_CHARS < sourceLine.length ? "…" : "");
 
           findings.push({
             ruleId: rule.id,

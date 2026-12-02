@@ -1,27 +1,25 @@
 # Submission handoff
 
-This file distinguishes implemented code from externally verified submission evidence. Do not mark a step complete without a real result.
+QoreScan targets **Quantum Pass** as a PQC checker. The category calls for a project based on `create-qorechain-dapp`, a QoreX connection, a Diana testnet deployment, and a completed hybrid-signed transaction. The deadline is **3 December 2026 at 00:59 Lagos time** (2 December at 23:59 UTC). [Official rules](https://build.qorechain.io/rules) · [Category requirements](https://build.qorechain.io/prizes).
 
-## Category fit
+## Project evidence
 
-Quantum Pass explicitly lists a PQC checker among its examples and requires QoreX connection, testnet deployment and a hybrid-signed transaction. This app provides a supported QoreX native receipt flow plus an optional deployable EVM registry. Record the real on-chain evidence before submitting.
+| Item | What to submit |
+| --- | --- |
+| Source | The [public GitHub repository](https://github.com/T-kesh/my-qorechain-dapp) with the audited release pushed to its default branch. |
+| README and licence | The repository includes reproduction instructions, starter/library credits and an MIT licence. |
+| Featured image | [Featured PNG](../web/public/featured.png), 1200 × 630. |
+| Testnet deployment | The public `ScanRegistry` contract address and successful deployment transaction on Diana, chain ID 9800. |
+| Hybrid transaction | The QoreX Diana address and confirmed hybrid receipt hash. Include the matching evidence JSON or its fingerprint so a judge can verify it. |
+| Video | A public link to a walkthrough of up to three minutes. Use the [demo script](DEMO.md). |
+| Registration and entry | Each team member connects GitHub, X and their QoreX testnet address. Submit the completed project form under Quantum Pass if eligible. |
 
-Post-Quantum dApp additionally lists scoped EVM windows, pqcVerify, a two-stage QCAI audit and tests. The owner-scoped PQC registry and CLI implement contract-level verification, but a completed QCAI audit and live deployment cannot be inferred from source or unit tests. Do not claim that track's requirements are met without those artifacts.
+If applying for Best AI-Native Build, select it on the project form and review the human contribution section of [AI_USAGE.md](../AI_USAGE.md). A hosted app link can make the demo easier to try. The repository scan needs a Node-compatible Next.js host.
 
-Verify current rules at https://build.qorechain.io/rules and https://build.qorechain.io/prizes. Published deadline: 2 December 2026, 23:59 UTC (3 December, 00:59 Africa/Lagos).
+## Complete the chain evidence
 
-## Evidence to add
+1. **Deploy.** Use a funded Diana testnet account. Set its test-only mnemonic in the ignored root `.env` using `.env.example`. Run `npm run window -- register`, `npm run window -- open`, then `npm run deploy:testnet`. Allow the window transaction to confirm before deploying. Copy the `ScanRegistry` address and deployment hash from the output or explorer. [QoreChain deployment workshop](https://docs.qorechain.io/build-before-qday/workshop-1/) · [Diana faucet](https://dashboard.qorechain.io/faucet).
+2. **Anchor.** Use a funded QoreX wallet on Diana. In QoreScan, inspect the bundled Solidity sample, open **Verify evidence**, and select **Anchor fingerprint**. Approve the native self-transfer in QoreX. Copy the transaction hash.
+3. **Verify and record.** After indexing, select **Verify receipt**. Confirm the matching fingerprint and Diana validator verification message, then export the evidence JSON with its transaction pointer. Show these steps in the video and attach the public address and hash to the project entry. [QoreX dApp guide](https://docs.qorechain.io/qorex/dapp-integration/).
 
-- Public GitHub repository URL, with final milestone commits pushed.
-- Registration complete for each member: GitHub, X, QoreX testnet address; correct category/team size.
-- Featured image: `web/public/featured.png` (1200 × 630). The editable artwork is `web/public/featured.svg`.
-- Demo video URL, maximum 3 minutes; use `docs/DEMO.md`.
-- A hosted app URL, if available. Run `npm run build:web` and deploy the `web` workspace to a Node-compatible Next.js host. GitHub scanning needs server functions; a static-only host cannot run that route.
-- Native receipt: real testnet transaction hash, submitter `qor1…`, report JSON and matching fingerprint.
-- ScanRegistry: actual testnet deployment address and transaction, if deployed.
-- PqcReportRegistry: actual deployment, real accepted ML-DSA attestation and its transaction, if demonstrating the advanced flow.
-- Test/build output and limitations from the implementation handoff.
-- If using the AI-native award: `AI_USAGE.md` is tracked and the AI-native option selected on the form.
-- MIT licence, starter/library credits, README and threat model are included in this repository.
-
-Do not publish local keys, seed phrases, PQC recovery codes or reports containing sensitive snippets. No live wallet approval or hackathon submission is automated by the codebase.
+For the advanced track, also collect a real `PqcReportRegistry` attestation sent under a scoped EVM window and the required two-stage QCAI audit. See the [technical audit](AUDIT.md) for completed checks and what remains unverified.

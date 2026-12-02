@@ -22,7 +22,7 @@
     "typecheck:contracts": "tsc --noEmit",
     "scan": "tsx scripts/scan.ts",
     "deploy:pqc:testnet": "hardhat ignition deploy ignition/modules/PqcReportRegistry.ts --network qorechainTestnet",
-    "check": "npm run typecheck && npm test && npm run build",
+    "check": "npm run build:contracts && npm run typecheck && npm test && npm run test:cli && npm run build:web",
     "attest:pqc": "tsx scripts/pqc-attest.ts",
     "testnet:status": "tsx scripts/testnet-readiness.ts",
     "test:browser": "node scripts/browser-qa.mjs",

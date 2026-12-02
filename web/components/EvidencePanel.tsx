@@ -15,8 +15,8 @@ import {
   anchorRegistry as submitRegistry,
   connectNative,
   registryStatus,
-  verifyNative as readNative,
 } from "../lib/chain";
+import { verifyNative as readNative } from "../lib/native-receipt";
 
 export function EvidencePanel({
   bundle,
@@ -185,7 +185,7 @@ export function EvidencePanel({
                 action("verify", async () => {
                   const receipt = await verifyNative(bundle.digest, tx);
                   setMessage(
-                    `Receipt matches this report at block ${receipt.height}, submitted by ${receipt.sender} (${receipt.timestamp}). This read verifies the committed memo, not an independent ML-DSA signature audit.`,
+                    `Receipt matches this report at block ${receipt.height}, submitted by ${receipt.sender} (${receipt.timestamp}). ${receipt.hybridVerified ? "Diana validators verified the hybrid signature." : "Hybrid signature verification is unavailable for this receipt."}`,
                   );
                 })
               }

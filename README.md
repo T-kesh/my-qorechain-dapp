@@ -28,7 +28,7 @@ npm run build:web
 npm --workspace web start
 ```
 
-`npm run check` runs type checks, tests and both builds. A clean checkout may need `npm run build:contracts` first to generate Hardhat contract metadata.
+`npm run check` runs type checks, tests and both builds. The command builds contract metadata and generates Next.js types from a clean checkout.
 
 ## What works
 
@@ -62,13 +62,13 @@ Install QoreX or open the app through its HTTPS dApp browser. Select **QoreChain
 
 The receipt sends **1 uqor to the same address** and includes `qorescan/evidence/v1:0x…` in the transaction memo. The network fee is separate and displayed by the wallet. No source, snippets or scores are placed on chain. The app only reports a hybrid receipt when QoreX returns `shielded`; downgraded/unknown protection is surfaced as an error with the transaction hash.
 
-Receipt verification checks the transaction succeeded, its memo equals the imported report fingerprint, and it contains the expected self-transfer. This proves committed evidence. It is not an independent cryptographic audit of the transaction's ML-DSA extension. Successful receipt pointers are attached to the report envelope and included in subsequent exports/history, so importing the JSON pre-fills its transaction hash. These post-anchoring pointers sit outside the report digest and always require independent chain verification.
+Receipt verification checks the transaction succeeded, its memo equals the imported report fingerprint, and it contains the expected self-transfer. The app also checks the hybrid verification event from Diana validators and the lengths of both signatures. Successful receipt pointers are attached to the report envelope and included in subsequent exports/history, so importing the JSON pre-fills its transaction hash. These post-anchoring pointers sit outside the report digest and always require independent chain verification.
 
 Current QoreX manages key registration and standing EVM windows inside the wallet; websites cannot request those administrative messages. The UI does not pretend to open them.
 
 ## Optional EVM registries
 
-The native demo does **not** require a registry deployment. To use the optional EVM flow, configure a **testnet-only** deployer in root `.env`, using `.env.example` as a guide. Keep secrets untracked. The starter's window helper supports mnemonic or private key plus PQC recovery code.
+For Quantum Pass, deploy ScanRegistry on Diana and record its address. Configure one funded testnet deployer in root `.env` using `.env.example`. The testnet deployer and window helper both use QORE_MNEMONIC when present. Otherwise configure PRIVATE_KEY and its matching PQC recovery code.
 
 ```sh
 npm run window -- status
@@ -84,6 +84,7 @@ npm run deploy:testnet
 
 ```sh
 npm run deploy:pqc:testnet
+npm run window -- open 0xYourPqcReportRegistry
 npm run attest:pqc -- qorescan-evidence.json 0xYourPqcReportRegistry
 ```
 

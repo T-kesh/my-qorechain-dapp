@@ -63,7 +63,7 @@ const NAV = [
 ] as const;
 function saveFile(name: string, value: unknown) {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),
+    new Blob([JSON.stringify(value)], { type: "application/json" }),
   );
   const link = document.createElement("a");
   link.href = url;
@@ -281,7 +281,7 @@ export default function Home() {
     if (!file) return;
     setError("");
     try {
-      if (file.size > 5000000)
+      if (file.size > LIMITS.reportBytes)
         throw new Error("Report exceeds the 5 MB import limit.");
       const verified = await verifyBundle(JSON.parse(await file.text()));
       if (asBaseline) {

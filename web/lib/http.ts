@@ -1,3 +1,5 @@
+import { ScanLimitError } from "scanner";
+
 export class HttpError extends Error {
   constructor(
     message: string,
@@ -72,6 +74,8 @@ export async function readJson(
   return body as Record<string, unknown>;
 }
 export function errorResponse(error: unknown): Response {
+  if (error instanceof ScanLimitError)
+    error = new HttpError(error.message, 422);
   const status = error instanceof HttpError ? error.status : 502;
   return Response.json(
     {
