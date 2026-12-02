@@ -1,1 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><radialGradient id="g"><stop stop-color="#325b40" stop-opacity=".5"/><stop offset="1" stop-color="#0a100d" stop-opacity="0"/></radialGradient><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0v40" fill="none" stroke="#1d3023" stroke-width=".5"/></pattern></defs><rect width="1200" height="630" fill="#0a100d"/><rect width="1200" height="630" fill="url(#grid)"/><circle cx="930" cy="300" r="300" fill="url(#g)"/><g fill="none" stroke="#446b4c"><circle cx="930" cy="290" r="140"/><circle cx="930" cy="290" r="200" stroke-dasharray="3 10"/><path d="m930 200 63 27v63c0 48-33 77-63 94-30-17-63-46-63-94v-63z" stroke="#a6edbf" stroke-width="3"/><path d="m903 287 20 20 36-44" stroke="#a6edbf" stroke-width="4"/></g><text x="75" y="90" fill="#edf4f1" font-family="Arial,sans-serif" font-size="32" font-weight="700">qore<tspan fill="#a6edbf">scan</tspan></text><text x="75" y="180" fill="#9fb7a6" font-family="Arial,sans-serif" font-size="15" letter-spacing="4">QUANTUM MIGRATION LAB</text><text x="70" y="285" fill="#edf4f1" font-family="Arial,sans-serif" font-size="73" font-weight="600" letter-spacing="-3">Find the risk.</text><text x="70" y="375" fill="#a6edbf" font-family="Arial,sans-serif" font-size="73" font-weight="600" letter-spacing="-3">Prove the progress.</text><text x="75" y="447" fill="#a2b8a9" font-family="Arial,sans-serif" font-size="20">Private code inspection. Actionable migration. Verifiable evidence.</text><path d="M75 515h1050" stroke="#2e4434"/><text x="75" y="560" fill="#94b59d" font-family="Arial,sans-serif" font-size="15">SOLIDITY · RUST · TYPESCRIPT / JAVASCRIPT</text><text x="865" y="560" fill="#a6edbf" font-family="Arial,sans-serif" font-size="15">BUILT FOR QORECHAIN</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>QoreScan Quantum Migration Lab</title>
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="#325b40" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#0a100d" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0v40" fill="none" stroke="#1d3023" stroke-width=".5"/>
+    </pattern>
+    <symbol id="mark" viewBox="0 0 64 64">
+      <rect x="1" y="1" width="62" height="62" rx="15" fill="#12221a" stroke="#365b46" stroke-width="2"/>
+      <path d="M47 34V23L38 14H24L15 23V37L24 46H35" fill="none" stroke="#e5f2e9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M29 30L46 47" fill="none" stroke="#a6edbf" stroke-width="5" stroke-linecap="round"/>
+      <rect x="44" y="44" width="10" height="10" rx="2" fill="#a6edbf"/>
+    </symbol>
+  </defs>
+  <rect width="1200" height="630" fill="#0a100d"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="930" cy="320" r="280" fill="url(#glow)"/>
+  <g fill="none" stroke="#365340">
+    <circle cx="930" cy="320" r="142"/>
+    <circle cx="930" cy="320" r="185" stroke-dasharray="3 10"/>
+    <path d="M930 120v27m0 346v27m-200-200h27m346 0h27" stroke="#507d5d"/>
+  </g>
+  <use href="#mark" x="829" y="219" width="202" height="202"/>
+  <use href="#mark" x="75" y="64" width="47" height="47"/>
+  <text x="135" y="98" fill="#edf4f1" font-family="Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="-1">qore<tspan fill="#a6edbf">scan</tspan></text>
+  <text x="75" y="182" fill="#a6edbf" font-family="Arial,sans-serif" font-size="16" letter-spacing="4">QUANTUM MIGRATION LAB</text>
+  <text x="70" y="281" fill="#edf4f1" font-family="Arial,sans-serif" font-size="71" font-weight="700" letter-spacing="-3">Find the risk.</text>
+  <text x="70" y="367" fill="#a6edbf" font-family="Arial,sans-serif" font-size="71" font-weight="700" letter-spacing="-3">Prove the progress.</text>
+  <text x="75" y="440" fill="#a2b8a9" font-family="Arial,sans-serif" font-size="20">Private code inspection, migration planning, and verifiable evidence.</text>
+  <path d="M75 515h1050" stroke="#2e4434"/>
+  <text x="75" y="560" fill="#94b59d" font-family="Arial,sans-serif" font-size="15">SOLIDITY · RUST · TYPESCRIPT / JAVASCRIPT</text>
+  <text x="865" y="560" fill="#a6edbf" font-family="Arial,sans-serif" font-size="15">BUILT FOR QORECHAIN</text>
+</svg>

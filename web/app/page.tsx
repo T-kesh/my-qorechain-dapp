@@ -1,4 +1,6 @@
 "use client";
+
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   Activity,
@@ -392,9 +394,13 @@ export default function Home() {
             navigate("workspace");
           }}
         >
-          <span className="brand-mark">
-            <Shield size={25} />
-          </span>
+          <Image
+            src="/icon.svg"
+            alt=""
+            width={42}
+            height={42}
+            className="brand-mark"
+          />
           <span>
             qore<span className="mint">scan</span>
             <small>QUANTUM MIGRATION LAB</small>
@@ -457,6 +463,13 @@ export default function Home() {
             >
               <Menu size={21} />
             </button>
+            <Image
+              src="/icon.svg"
+              alt=""
+              width={24}
+              height={24}
+              className="mobile-brand-mark"
+            />
             <span>Workspace</span>
             <ChevronRight size={14} />
             <strong>
@@ -515,10 +528,13 @@ export default function Home() {
                   <div className="orbit orbit-three" />
                   <div className="orbit-node node-one" />
                   <div className="orbit-node node-two" />
-                  <div className="hero-shield">
-                    <Shield size={75} strokeWidth={1} />
-                    <Fingerprint className="shield-print" size={31} />
-                  </div>
+                  <Image
+                    src="/icon.svg"
+                    alt=""
+                    width={120}
+                    height={120}
+                    className="hero-mark"
+                  />
                   <span className="art-caption">
                     INSPECT · MIGRATE · VERIFY
                   </span>

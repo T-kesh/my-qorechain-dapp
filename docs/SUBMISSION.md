@@ -14,7 +14,7 @@ Verify current rules at https://build.qorechain.io/rules and https://build.qorec
 
 - Public GitHub repository URL, with final milestone commits pushed.
 - Registration complete for each member: GitHub, X, QoreX testnet address; correct category/team size.
-- Featured image: `web/public/featured.svg` (render to PNG if the form requires raster).
+- Featured image: `web/public/featured.png` (1200 × 630). The editable artwork is `web/public/featured.svg`.
 - Demo video URL, maximum 3 minutes; use `docs/DEMO.md`.
 - A hosted app URL, if available. Run `npm run build:web` and deploy the `web` workspace to a Node-compatible Next.js host. GitHub scanning needs server functions; a static-only host cannot run that route.
 - Native receipt: real testnet transaction hash, submitter `qor1…`, report JSON and matching fingerprint.
