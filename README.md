@@ -1,103 +1,134 @@
-# QoreChain Hardhat starter
+# QoreScan — Quantum Migration Lab
 
-A [Hardhat 3](https://hardhat.org) project for the QoreChain EVM, using the
-viem toolbox: a `Counter` contract, tests on Hardhat's simulated network, an
-Ignition deploy module, and a small helper that opens the EVM authorisation
-window your deployer needs.
+**Find the risk. Prove the progress.**
 
-| Network | EVM chain id | Hardhat network | RPC |
-| --- | --- | --- | --- |
-| Testnet (`qorechain-diana`) | 9800 | `qorechainTestnet` | `https://evm-testnet.qore.host` |
-| Mainnet (`qorechain-vladi`) | 9801 | `qorechain` | `https://evm.qore.host` |
+QoreScan helps developers inspect classical cryptography, prioritise post-quantum migration work, and keep independently checkable evidence of what they inspected. Local source stays in a browser worker. Reports bind findings, coverage, source fingerprints and engine version; a QoreX transaction can anchor the report fingerprint on QoreChain Diana.
 
-## Prerequisites
+Independent community hackathon project. Not an official QoreChain product or an extension of the separate [QoreScan Community tool](https://docs.qorechain.io/developer-tools/qorescan/). This project focuses on application source, migration workflow, report comparison and evidence receipts.
 
-- Node.js 22 or later (Hardhat 3 requires it).
-- A funded account on the network you deploy to.
+![QoreScan featured artwork](web/public/featured.svg)
 
-## Setup
+## Run locally
+
+Use Node **22.13+** and npm. Node 22 LTS is used in CI.
 
 ```sh
-pnpm install
-cp .env.example .env   # the scaffolder already did this
+npm ci
+npm run dev
+# Open http://localhost:3000
 ```
 
-Put the deployer's key in `.env` (`PRIVATE_KEY`), or store it encrypted with
-`npx hardhat keystore set PRIVATE_KEY`. Never commit `.env`.
-
-## Build and test
+No wallet, secrets, GitHub token or deployed contract is needed for local scans, migration plans, evidence exports, or baseline comparison. Use localhost or HTTPS: workers and Web Crypto need a secure context.
 
 ```sh
-pnpm build    # hardhat build
-pnpm test     # hardhat test, on the simulated network
+npm run build:contracts
+npm run typecheck
+npm test
+npm run build:web
+npm --workspace web start
 ```
 
-## Before you deploy: open an EVM window
+`npm run check` runs type checks, tests and both builds. A clean checkout may need `npm run build:contracts` first to generate Hardhat contract metadata.
 
-QoreChain admits an EVM transaction only when the sender has:
+## What works
 
-1. a registered **ML-DSA-87** key, and
-2. a live **EVM authorisation window**.
+| Workflow | Behaviour |
+| --- | --- |
+| Paste or upload | Browser-only worker; Solidity, Rust, JS/TS; up to 200 files, 200 KB per file, 2 MB combined |
+| Public GitHub repository | Server fetches the default branch pinned to an immutable commit; bounded downloads; failed files disclosed; truncated trees refused |
+| Findings | Search and severity filters; file/line/snippet, explanation and migration direction; 17 transparent rules |
+| Migration plan | Tasks grouped by rule, ordered by severity, with affected files and acceptance criteria |
+| Baseline comparison | Import an earlier verified report; track removed, new and unchanged observations without treating line movement as a fix |
+| Evidence | Deterministic SHA-256 digest; per-file source fingerprints; verified JSON imports; SARIF 2.1.0 export |
+| History | Session history; optional device persistence off by default; up to 15 reports; individual deletion and clear |
+| Native receipt | QoreX hybrid-signed 1 uqor self-transfer, report digest in memo; independently read the indexed memo from testnet |
+| EVM registry | Optional ScanRegistry anchoring, receipt confirmation and read-back verification through QoreX EVM |
+| Contract PQC attestation | PqcReportRegistry checks a report-bound ML-DSA-87 signature against the owner's current registered, possession-proven key |
+| CI integration | CLI evidence/SARIF export, high-severity exit status, GitHub Actions validation workflow |
 
-Both are set up on QoreChain's native lane with messages signed with the
-post-quantum key, so the secp256k1 key in `PRIVATE_KEY` can never authorise
-spending on its own. A deploy from an account without them is refused, so do
-this first:
+## A two-minute demo
+
+1. Open the workspace and inspect the Solidity example. Show the classical exposure, exact source evidence and disclosed coverage.
+2. Open **Migration plan**. Explain the difference between pattern detection and a reviewed security fix.
+3. Use **Try migration demo**. It compares an illustrative classical implementation with a PQC approval pattern; it does not auto-fix the user's code.
+4. Export evidence JSON. Import it in **Verify evidence** to recompute its fingerprint. Editing a field without updating the digest fails verification.
+5. Connect QoreX on **testnet**. Anchor the fingerprint with the native receipt action, approve the fee, and verify its indexed transaction hash.
+
+See [docs/DEMO.md](docs/DEMO.md) for the recording script and [docs/SUBMISSION.md](docs/SUBMISSION.md) for submission requirements and evidence to collect. No live deployment or hybrid transaction is claimed until you supply and verify its real address/hash.
+
+## QoreX native hybrid receipts
+
+Install QoreX or open the app through its HTTPS dApp browser. Select **QoreChain Diana testnet**, fund the account with faucet QOR, and connect. The app uses `window.qorex.native`; QoreX holds the signing keys and handles hybrid signing.
+
+The receipt sends **1 uqor to the same address** and includes `qorescan/evidence/v1:0x…` in the transaction memo. The network fee is separate and displayed by the wallet. No source, snippets or scores are placed on chain. The app only reports a hybrid receipt when QoreX returns `shielded`; downgraded/unknown protection is surfaced as an error with the transaction hash.
+
+Receipt verification checks the transaction succeeded, its memo equals the imported report fingerprint, and it contains the expected self-transfer. This proves committed evidence. It is not an independent cryptographic audit of the transaction's ML-DSA extension. Successful receipt pointers are attached to the report envelope and included in subsequent exports/history, so importing the JSON pre-fills its transaction hash. These post-anchoring pointers sit outside the report digest and always require independent chain verification.
+
+Current QoreX manages key registration and standing EVM windows inside the wallet; websites cannot request those administrative messages. The UI does not pretend to open them.
+
+## Optional EVM registries
+
+The native demo does **not** require a registry deployment. To use the optional EVM flow, configure a **testnet-only** deployer in root `.env`, using `.env.example` as a guide. Keep secrets untracked. The starter's window helper supports mnemonic or private key plus PQC recovery code.
 
 ```sh
-pnpm window status     # account, PQC key, window
-pnpm window register   # once per account: registers its ML-DSA-87 key
-pnpm window open       # opens a window: 600 blocks, 5 transactions
+npm run window -- status
+# If this is your new account, follow the helper's registration requirements:
+npm run window -- register
+npm run window -- open
+npm run deploy:testnet
 ```
 
-With `QORE_MNEMONIC` set, the helper derives the account and its ML-DSA-87 key
-from the mnemonic. Otherwise it uses `PRIVATE_KEY` for the account and a PQC
-recovery code, `QORE_PQC_RECOVERY_CODE`, for the ML-DSA-87 key; it stops with a
-message if the code is missing. Create a code once and put it in `.env`:
+`deploy:testnet` deploys `ScanRegistry`, not the starter Counter. Record the address and deployment transaction. Set `NEXT_PUBLIC_SCAN_REGISTRY_ADDRESS` in `web/.env.local` and rebuild, or paste the address in the evidence panel. The UI pins all registry operations to **chain 9800** and confirms receipts. First anchoring is globally unique per hash; this legacy registry is a timestamp record, not a claim of report authorship.
+
+### Stronger, owner-scoped contract attestations
 
 ```sh
-pnpm window recovery-code   # prints a new QRC1 code (generatePqcRecoveryCode)
+npm run deploy:pqc:testnet
+npm run attest:pqc -- qorescan-evidence.json 0xYourPqcReportRegistry
 ```
 
-Keep a copy of the code apart from the private key and keep using the same
-one: a different code gives the account a different ML-DSA-87 key. If the
-account already has a key registered by another wallet, open the window from
-that wallet instead. An account registered with this helper before SDK 0.13.0
-has a different key registered; `pnpm window status` then shows
-"registered, but NOT this key". Rotate it to the recovery-code key with
-`rotatePqcKeyMsg` (MsgRotatePQCKey), loading the old key with
-`unifiedAccountFromSeed(seed, { legacySeedDerivation: true })` (see the
-`@qorechain/sdk` README).
+`PqcReportRegistry` obtains the **owner's registered key from `pqcKeyStatus`** at `0x…0a02`, requires algorithm 1, a 2592-byte key and proof of possession, and checks the 4627-byte signature with `pqcVerify` at `0x…0a01`. Empty or inactive precompiles fail closed. The message binds domain, chain, contract, owner, digest, owner nonce and expiry. Owner-scoped storage prevents another owner from taking a report slot. Anyone may relay a valid proof; a proof cannot change its named owner. Key rotation automatically affects subsequent attestations.
 
-- The window bounds blocks, EVM transactions, and the total they may spend:
-  value **plus** the maximum fee (gas limit x fee cap) of each transaction.
-  `pnpm window open` sizes it for transactions of up to 3,000,000 gas at a
-  250 gwei fee cap; set `QORE_WINDOW_MAX_UQOR` to choose the total yourself.
-- `blocks` is a block count, not a duration.
-- Opening a window **advances the account's nonce**. Open it first, then
-  deploy. Hardhat Ignition waits for 5 confirmations of the account's last
-  transaction, so give the window about 10 seconds to settle before
-  `pnpm deploy:testnet`; otherwise it stops with HHE10402 and you run it again.
-- Opening replaces any earlier window.
+The CLI derives the **existing** PQC key from local configuration, obtains the exact message from the contract, signs it with the official SDK, simulates, sends and waits for confirmation. It does not open windows automatically. Use a funded unified testnet account whose registered key matches that local configuration. Keys never pass through the web server. This advanced path is separate from the wallet-only native receipt demo.
 
-## Deploy
+## CLI and CI
 
 ```sh
-pnpm window open
-pnpm deploy:testnet
-# = hardhat ignition deploy ignition/modules/Counter.ts --network qorechainTestnet
+npm run scan -- ./examples/legacy
+npm run scan -- ./examples/legacy --sarif
+npm run scan -- ./examples/legacy --fail-on-high
 ```
 
-Pass `--parameters` to Ignition to change the initial count.
+CLI writes JSON to stdout; invoke `npx tsx scripts/scan.ts …` directly when redirecting stdout without npm's script banner. Exit codes: 0 scan completed, 1 invalid input/error, 2 high/critical findings when `--fail-on-high` is set. Symlinks, build outputs, dependencies and configured test suffixes are excluded. Oversized selections fail instead of silently passing CI.
 
-Contract verification: Sourcify does not list chain ids 9800 and 9801 yet.
+## Architecture and privacy
 
-## Project layout
-
+```text
+scanner/src/          shared deterministic rules, scanning, scoring, evidence and exports
+web/workers/          browser-only local analysis
+web/lib/repository.ts bounded, commit-pinned public GitHub inspection
+web/lib/chain.ts      QoreX detection, native receipts and optional EVM registry
+contracts/           timestamp registry + owner-scoped PQC attestation registry
+test/                simulated contract boundaries and real SDK ML-DSA tests
+scanner/tests/       fixtures, evidence, coverage and mocked GitHub transport tests
+scripts/             CLI, testnet authorization helper and PQC attestation
+docs/                threat model, demo and submission handoff
 ```
-contracts/Counter.sol          the contract
-test/Counter.ts                tests (node:test + viem)
-ignition/modules/Counter.ts    the deploy module
-scripts/window.ts              the EVM window helper (pnpm window)
-hardhat.config.ts              compiler settings and the QoreChain networks
-```
+
+Report JSON includes **matched source snippets**, not full source. History is opt-in for persistence and lives only in the current browser's storage. GitHub downloads pass through the server in memory; there is no report database. Server logs/hosting and browser extensions remain outside the application's privacy guarantees. RPC providers can observe chain reads; chain writes are public and permanent. Fingerprints of public or guessable source are not encryption.
+
+`GITHUB_TOKEN` in `web/.env.local` is optional and server-only. Use a least-privilege public-read token; private repositories are explicitly refused even if that token could read them. API request bodies, upstream reads, file counts and run duration are bounded. The per-process rate limiter is an abuse guard; use a trusted edge/shared limiter for public multi-instance hosting.
+
+## Analysis boundaries
+
+The engine uses heuristic textual rules, comment stripping, basic literal masking and selected imported-alias recognition. It does not build a full AST, resolve dependencies, track data flow, execute code or prove exploitability. Complex aliases, template interpolation, nested Rust comments and unfamiliar libraries may be missed. A low number of findings is not evidence of post-quantum security.
+
+Pattern score: start at 100; subtract critical 25, high 15, medium 7, low 3, info 0; cap at three occurrences per rule; clamp to 0–100. **Any high finding still produces an exposure warning even if the index is high.** Unsupported-only/empty inputs are refused. Partial coverage is shown prominently. Comparison counts removed observations, not verified fixes; missing files are flagged as a scope change.
+
+See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). Local tests use explicitly labelled mocked chain precompiles to exercise Solidity policy, and real SDK signatures separately. A successful local test does not establish live precompile compatibility or a completed two-stage QCAI audit.
+
+## Credits and licence
+
+MIT; see [LICENSE](LICENSE). Built on the QoreChain Hardhat starter (`create-qorechain-dapp`), official `@qorechain/sdk`, `@qorechain/evm`, QoreX, Hardhat, viem, Next.js, React, Tailwind CSS, Lucide and Vitest. Cryptographic primitives are provided by the official SDK and its dependencies; this project does not implement a new signature algorithm. See [AI_USAGE.md](AI_USAGE.md) for the AI-assisted workflow and human responsibilities.
+
+Official references: [QoreX integration](https://docs.qorechain.io/qorex/dapp-integration/), [EVM precompiles and activation](https://docs.qorechain.io/developer-guide/evm-precompiles/), [hackathon requirements](https://build.qorechain.io/prizes).

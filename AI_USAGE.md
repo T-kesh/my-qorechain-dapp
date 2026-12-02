@@ -103,3 +103,15 @@ Verified on 2026-11-29:
 - Static analysis only; this tool is not a formal cryptographic or security audit.
 - Audit history in `web/` is stored client-side in `localStorage` rather than a backend database.
 - Unauthenticated GitHub repository scans in `web/app/api/repo/route.ts` are subject to GitHub REST API rate limits and capped at 200 files / 200 KB per file.
+
+## Codex implementation session — 2 December 2026
+
+The owner authorised a broad improvement of functionality, interface and product direction. An OpenAI Codex agent implemented the evidence-focused migration workflow, browser-worker analysis, coverage and alias improvements, bounded commit-pinned repository scans, canonical report hashing, SARIF/CLI exports, baseline comparison, opt-in history, portable receipt pointers, QoreX integration, owner-bound PQC registry, tests and submission documentation.
+
+The interface was rebuilt locally in the existing Next.js repository using the Sites skill's local design guidance. No hosted Site was created or published. Official QoreChain and version-matched Next.js documentation informed wallet/provider and framework integration. Cryptography uses the official QoreChain SDK; no new signature scheme was invented.
+
+Automated verification completed in this session: 34 scanner/evidence/repository tests, 15 contract/real-SDK-crypto tests, TypeScript checks for all workspaces, production builds, real Chrome desktop/mobile smoke checks, CLI evidence/SARIF/exit-code checks, HTTP input/error/header checks, and a real public GitHub scan of 15 files with independently recomputed digest. Browser wallet receipts are fixtures; simulated precompile policy tests are clearly labelled mocks. Actual ML-DSA-87 signing and verification was tested separately with the SDK.
+
+The existing root .env was loaded locally by the original authorization helper and the read-only readiness script; its deployer is a zero-key placeholder. No secret was printed, replaced, created, committed or sent to a web service. No wallet approval, live deployment, funded testnet transaction or two-stage QCAI audit was completed by this session. The owner must supply and verify those real artifacts before claiming them.
+
+Critical test-runner and WebSocket advisories were addressed. The remaining upstream Zod 3 advisory is recorded in docs/STATUS.md. Human review, testnet approvals, final video, registration details and submission remain the owner's responsibilities. The existing human-only contribution section above was left unchanged.
