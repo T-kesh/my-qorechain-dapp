@@ -19,7 +19,7 @@ describe("ScanRegistry", async () => {
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
     const block = await publicClient.getBlock({ blockNumber: receipt.blockNumber });
 
-    const [exists, owner, timestamp, storedRef] = await registry.read.verify([reportHash]);
+    const [exists, owner, timestamp, storedRef] = await registry.read.verify([reportHash]) as readonly [boolean, `0x${string}`, bigint, string];
     assert.equal(exists, true);
     assert.equal(getAddress(owner), getAddress(walletClient.account.address));
     assert.equal(timestamp, block.timestamp);
@@ -48,7 +48,7 @@ describe("ScanRegistry", async () => {
     const registry = await viem.deployContract("ScanRegistry");
     const unknownHash = keccak256(toHex("does-not-exist"));
 
-    const [exists, owner, timestamp, ref] = await registry.read.verify([unknownHash]);
+    const [exists, owner, timestamp, ref] = await registry.read.verify([unknownHash]) as readonly [boolean, `0x${string}`, bigint, string];
     assert.equal(exists, false);
     assert.equal(owner, zeroAddress);
     assert.equal(timestamp, 0n);
